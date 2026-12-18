@@ -9,6 +9,7 @@
 // Optional database properties: Date, Location, Category, Excerpt, Slug,
 // Read time, Featured. Missing ones fall back to sensible defaults.
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { excerptFrom, formatDate, readTimeFor, safeUrl, slugify } from "./format";
 
 const API = "https://api.notion.com/v1";
@@ -53,7 +54,8 @@ async function notion(token, path, { method = "GET", body } = {}) {
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
-    cache: "no-store", // our own short cache below; pages are cached by ISR in production
+    // No cache option on purpose: `cache: "no-store"` would make the blog pages
+    // dynamic. The pages' `revalidate` (ISR) decides how often Notion is read.
   });
   if (!res.ok) throw new NotionError(res.status);
   return res.json();
@@ -219,7 +221,11 @@ async function postsForId(token, id) {
 
 let cache = null; // { at, promise }
 
-/** All published Notion posts, or [] when Notion isn't configured or can't be read. */
+/**
+ * All published Notion posts; [] only when Notion isn't configured.
+ * If Notion can't be read this throws, so a build fails loudly and an ISR
+ * re-render keeps serving the last good page instead of an empty list or a 404.
+ */
 export function getNotionPosts() {
   const cfg = config();
   if (!cfg) return Promise.resolve([]);
@@ -231,12 +237,18 @@ export function getNotionPosts() {
       try {
         posts.push(...(await postsForId(cfg.token, id)));
       } catch (err) {
+        unstable_rethrow(err); // Next's own signals (dynamic usage, notFound…) aren't Notion failures
         // 401 = bad key; 404 = wrong ID or not shared with the integration.
         logFailure(`reading ${id.slice(0, 8)}…`, err instanceof NotionError ? err.message : err.name);
+        throw err;
       }
     }
     return posts;
   })();
   cache = { at: Date.now(), promise };
+  // Don't keep a failure cached: the next request should try Notion again.
+  promise.catch(() => {
+    if (cache?.promise === promise) cache = null;
+  });
   return promise;
 }
