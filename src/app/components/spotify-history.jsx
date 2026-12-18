@@ -4,7 +4,6 @@ import styles from "./spotify-history.module.css";
 import { timeAgo } from "../utils/time-ago";
 
 const POLL_MS = 60_000;
-const COLLAPSED_COUNT = 8;
 
 function Row({ track, current = false }) {
   const Tag = track.songUrl ? "a" : "div";
@@ -44,7 +43,6 @@ function Row({ track, current = false }) {
 
 export default function SpotifyHistory() {
   const [data, setData] = useState(null);
-  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,9 +75,10 @@ export default function SpotifyHistory() {
   if (!data) return null;
 
   const { nowPlaying, tracks } = data;
-  const visible = expanded ? tracks : tracks.slice(0, COLLAPSED_COUNT);
-  const hidden = tracks.length - visible.length;
-  const count = `${tracks.length} ${tracks.length === 1 ? "track" : "tracks"}`;
+  const shown = tracks.length + (nowPlaying ? 1 : 0);
+  const meta = shown
+    ? `${shown === 1 ? "Latest track" : `Latest ${shown} tracks`} · last 24 hours`
+    : "Last 24 hours";
 
   return (
     <section className={styles.panel} aria-labelledby="spotify-history-heading">
@@ -87,26 +86,18 @@ export default function SpotifyHistory() {
         <h2 id="spotify-history-heading" className={styles.heading}>
           Listening on Spotify
         </h2>
-        <span className={styles.meta}>Last 24 hours · {count}</span>
+        <span className={styles.meta}>{meta}</span>
       </div>
 
       {nowPlaying || tracks.length ? (
         <ul className={styles.list}>
           {nowPlaying && <Row track={nowPlaying} current />}
-          {visible.map((track) => (
+          {tracks.map((track) => (
             <Row key={`${track.playedAt}-${track.id ?? track.title}`} track={track} />
           ))}
         </ul>
       ) : (
         <p className={styles.empty}>Nothing played in the last 24 hours.</p>
-      )}
-
-      {tracks.length > COLLAPSED_COUNT && (
-        <div className={styles.footer}>
-          <button type="button" className={styles.toggle} onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
-            {expanded ? "Show less" : `Show all ${tracks.length} (+${hidden})`}
-          </button>
-        </div>
       )}
     </section>
   );
