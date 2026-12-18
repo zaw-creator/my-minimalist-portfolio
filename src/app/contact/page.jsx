@@ -6,7 +6,7 @@ import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import FadeIn from "../components/fade-in";
-import SoundCloudPlayer from "../soundcloud/player";
+import SpotifyHistory from "../components/spotify-history";
 
 const links = [
   {
@@ -109,7 +109,7 @@ export default function Contact() {
       <br />
 
       <FadeIn delay={200}>
-        <SoundCloudPlayer />
+        <SpotifyHistory />
       </FadeIn>
 
     </Box>

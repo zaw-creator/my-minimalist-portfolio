@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "deploy": "vercel --prod"
+    "deploy": "vercel --prod",
+    "spotify:token": "node scripts/spotify-refresh-token.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
