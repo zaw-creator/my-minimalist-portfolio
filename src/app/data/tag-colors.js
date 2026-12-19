@@ -46,6 +46,13 @@ const TAG_COLORS = {
   "Dash":                 NEUTRAL_TAG,
   "MLflow":               NEUTRAL_TAG,
   "Traefik":              NEUTRAL_TAG,
+  "FastAPI":              NEUTRAL_TAG,
+  "TypeScript":           NEUTRAL_TAG,
+  "Tailwind CSS":         NEUTRAL_TAG,
+  "Leaflet":              NEUTRAL_TAG,
+  "Caddy":                NEUTRAL_TAG,
+  "GitHub Actions":       NEUTRAL_TAG,
+  "AWS EC2":              NEUTRAL_TAG,
 };
 
 export const DEFAULT_TAG = NEUTRAL_TAG;

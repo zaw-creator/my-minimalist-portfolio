@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Box, Typography } from "@mui/material";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LaunchIcon from "@mui/icons-material/Launch";
@@ -108,6 +109,26 @@ export default function ProjectCard({ project }) {
           <Typography variant="body2" sx={{ lineHeight: 1.65, mb: 2, color: "#aaa" }}>
             {project.description}
           </Typography>
+
+          {/* Link to the project's own page, when it has one */}
+          {project.slug && project.caseStudy && (
+            <Link href={`/work/${project.slug}`} style={{ textDecoration: "none" }}>
+              <Box
+                component="span"
+                sx={{
+                  display: "inline-block",
+                  mb: 2,
+                  color: "#ffffff",
+                  fontSize: "0.85rem",
+                  borderBottom: "1px solid rgba(255,255,255,0.3)",
+                  transition: "border-color 0.2s",
+                  "&:hover": { borderColor: "#ffffff" },
+                }}
+              >
+                See how it works →
+              </Box>
+            </Link>
+          )}
         </Box>
 
         {/* Colored tech tags */}
